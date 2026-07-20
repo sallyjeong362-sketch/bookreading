@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>독서 &amp; 영감 기록</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f7f6f2;
+  --card: #ffffff;
+  --line: #e7e5df;
+  --ink: #26241f;
+  --ink-soft: #6d6a62;
+  --ink-faint: #a3a099;
+  --accent: #34695a;
+  --accent-deep: #24503f;
+  --accent-soft: #e9f1ee;
+  --amber: #b07d2e;
+  --amber-soft: #f7efe0;
+  --rose: #a5504b;
+  --rose-soft: #f8ebea;
+  --radius: 14px;
+}
+body {
+  font-family: 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  background: var(--bg); color: var(--ink); min-height: 100vh;
+  padding: 2rem 1rem 4rem; display: flex; justify-content: center;
+  line-height: 1.6;
+}
+.app { width: 100%; max-width: 880px; }
+
+/* ---------- header ---------- */
+header { margin-bottom: 1.5rem; }
+.header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+h1 .logo { margin-right: 6px; }
+.subtitle { font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+.stat {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.5rem 0.9rem; font-size: 12.5px; color: var(--ink-soft);
+}
+.stat b { display: block; font-size: 17px; color: var(--ink); font-weight: 700; line-height: 1.3; }
+.stat.green b { color: var(--accent); }
+
+/* ---------- toolbar ---------- */
+.toolbar { display: flex; gap: 8px; align-items: center; margin: 1.25rem 0 1rem; flex-wrap: wrap; }
+.filter-tabs { display: flex; gap: 4px; background: #edebe5; border-radius: 10px; padding: 3px; }
+.filter-tabs button {
+  border: none; background: transparent; padding: 0.4rem 0.85rem; font-size: 13px;
+  border-radius: 8px; cursor: pointer; color: var(--ink-soft); font-weight: 500; font-family: inherit;
+}
+.filter-tabs button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 600; }
+#searchInput {
+  flex: 1; min-width: 160px; border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.5rem 0.85rem; font-size: 13.5px; font-family: inherit; background: var(--card); color: var(--ink);
+}
+#searchInput:focus { outline: none; border-color: var(--accent); }
+
+/* ---------- buttons ---------- */
+.btn {
+  border: 1px solid var(--line); background: var(--card); border-radius: 10px;
+  padding: 0.5rem 1rem; font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
+  cursor: pointer; font-family: inherit; white-space: nowrap;
+}
+.btn:hover { background: #f1efe9; }
+.btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+.btn.primary:hover { background: var(--accent-deep); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.danger { color: var(--rose); }
+.btn.danger:hover { background: var(--rose-soft); }
+.btn.small { padding: 0.3rem 0.7rem; font-size: 12.5px; border-radius: 8px; }
+
+/* ---------- card grid ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.entry-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; cursor: pointer; transition: box-shadow 0.15s, transform 0.15s;
+  display: flex; flex-direction: column;
+}
+.entry-card:hover { box-shadow: 0 6px 18px rgba(40,36,28,0.10); transform: translateY(-2px); }
+.cover {
+  height: 150px; background: linear-gradient(135deg, #ece9e1, #dfdbd0);
+  display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+}
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.cover .placeholder { font-size: 40px; opacity: 0.45; }
+.type-badge {
+  position: absolute; top: 8px; left: 8px; font-size: 11.5px; font-weight: 600;
+  padding: 2px 9px; border-radius: 20px; backdrop-filter: blur(4px);
+}
+.type-badge.book { background: rgba(233,241,238,0.92); color: var(--accent-deep); }
+.type-badge.video { background: rgba(248,235,234,0.92); color: var(--rose); }
+.type-badge.doc { background: rgba(247,239,224,0.92); color: var(--amber); }
+.card-body { padding: 0.85rem 1rem 1rem; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.card-title { font-size: 15px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+.card-meta { font-size: 12.5px; color: var(--ink-faint); }
+.card-counts { display: flex; gap: 10px; font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+.progress-wrap { margin-top: auto; padding-top: 10px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-faint); margin-bottom: 4px; }
+.progress-bar { height: 5px; background: #edebe5; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s; }
+
+.empty-state {
+  text-align: center; padding: 4rem 1rem; color: var(--ink-faint);
+  border: 1.5px dashed var(--line); border-radius: var(--radius); background: rgba(255,255,255,0.5);
+}
+.empty-state .big { font-size: 42px; margin-bottom: 0.75rem; }
+.empty-state p { font-size: 14px; }
+
+/* ---------- modal ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(30,28,22,0.45); display: none;
+  align-items: flex-start; justify-content: center; padding: 3vh 1rem; z-index: 50; overflow-y: auto;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--bg); border-radius: 18px; width: 100%; max-width: 640px;
+  padding: 1.5rem 1.5rem 1.75rem; margin-bottom: 3vh; box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; gap: 8px; }
+.modal-head h2 { font-size: 18px; font-weight: 700; }
+.close-btn { border: none; background: transparent; font-size: 22px; cursor: pointer; color: var(--ink-faint); line-height: 1; padding: 4px; }
+.close-btn:hover { color: var(--ink); }
+
+/* ---------- form ---------- */
+label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin-bottom: 5px; }
+input[type=text], input[type=url], textarea, select {
+  width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
+  font-size: 14px; font-family: inherit; background: var(--card); color: var(--ink);
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
+.field { margin-bottom: 0.9rem; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+@media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+
+.type-select { display: flex; gap: 8px; }
+.type-select button {
+  flex: 1; border: 1.5px solid var(--line); background: var(--card); border-radius: 10px;
+  padding: 0.6rem 0.4rem; font-size: 13.5px; cursor: pointer; font-family: inherit; color: var(--ink-soft); font-weight: 500;
+}
+.type-select button.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); font-weight: 700; }
+
+.cover-upload {
+  border: 1.5px dashed var(--line); border-radius: 12px; padding: 0.9rem; text-align: center;
+  cursor: pointer; background: var(--card); font-size: 13px; color: var(--ink-soft); position: relative;
+}
+.cover-upload:hover { border-color: var(--accent); }
+.cover-upload img { max-height: 130px; max-width: 100%; border-radius: 8px; display: block; margin: 0 auto 6px; }
+.cover-upload input[type=file] { display: none; }
+.form-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 1.25rem; }
+.form-actions .right { display: flex; gap: 8px; }
+
+/* ---------- detail modal ---------- */
+.detail-head { display: flex; gap: 1rem; margin-bottom: 1.25rem; }
+.detail-cover { width: 100px; min-width: 100px; height: 138px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #ece9e1, #dfdbd0); display: flex; align-items: center; justify-content: center; }
+.detail-cover img { width: 100%; height: 100%; object-fit: cover; }
+.detail-cover .placeholder { font-size: 34px; opacity: 0.45; }
+.detail-info { flex: 1; min-width: 0; }
+.detail-info .type-line { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.detail-info .type-line.book { color: var(--accent); }
+.detail-info .type-line.video { color: var(--rose); }
+.detail-info .type-line.doc { color: var(--amber); }
+.detail-info h2 { font-size: 19px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
+.detail-info .meta { font-size: 13px; color: var(--ink-soft); margin-top: 3px; }
+.detail-info a { color: var(--accent); font-size: 13px; word-break: break-all; }
+.detail-actions-row { display: flex; gap: 6px; margin-top: 10px; }
+
+.section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; margin-bottom: 1rem; }
+.section-title { font-size: 14px; font-weight: 700; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px; }
+.section-title .count { font-size: 12px; color: var(--ink-faint); font-weight: 500; }
+
+/* notes */
+.note-item { border-left: 3px solid var(--accent); background: #fbfaf7; border-radius: 0 10px 10px 0; padding: 0.7rem 0.9rem; margin-bottom: 0.65rem; position: relative; }
+.note-ref { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--accent-deep); background: var(--accent-soft); border-radius: 6px; padding: 1px 8px; margin-bottom: 5px; }
+.note-quote { font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-break: keep-all; }
+.note-thought { font-size: 13px; color: var(--ink-soft); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); white-space: pre-wrap; word-break: keep-all; }
+.note-thought::before { content: '💭 '; }
+.note-date { font-size: 11px; color: var(--ink-faint); margin-top: 5px; }
+.item-del { position: absolute; top: 6px; right: 8px; border: none; background: none; color: var(--ink-faint); cursor: pointer; font-size: 14px; padding: 2px; opacity: 0; transition: opacity 0.15s; }
+.note-item:hover .item-del, .action-item:hover .item-del { opacity: 1; }
+.item-del:hover { color: var(--rose); }
+
+.add-form { background: #f3f1ec; border-radius: 10px; padding: 0.8rem; margin-top: 0.5rem; }
+.add-form .field { margin-bottom: 0.6rem; }
+.add-form input, .add-form textarea { background: #fff; }
+
+/* action plan */
+.action-item { display: flex; align-items: flex-start; gap: 10px; padding: 0.55rem 0.4rem; border-bottom: 1px solid #f2f0ea; position: relative; }
+.action-item:last-of-type { border-bottom: none; }
+.action-item input[type=checkbox] {
+  appearance: none; width: 20px; height: 20px; min-width: 20px; border: 2px solid #cfccc3; border-radius: 6px;
+  cursor: pointer; margin-top: 2px; position: relative; background: #fff;
+}
+.action-item input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+.action-item input[type=checkbox]:checked::after {
+  content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 13px; font-weight: 700;
+}
+.action-text { flex: 1; font-size: 14px; word-break: keep-all; }
+.action-item.done .action-text { text-decoration: line-through; color: var(--ink-faint); }
+.action-done-date { font-size: 11px; color: var(--accent); margin-top: 1px; }
+.action-add { display: flex; gap: 8px; margin-top: 0.7rem; }
+.action-add input { flex: 1; }
+
+/* footer */
+footer { margin-top: 2.5rem; display: flex; justify-content: center; gap: 8px; }
+footer .btn { font-size: 12px; color: var(--ink-faint); }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-top">
+      <div>
+        <h1><span class="logo">📚</span>독서 &amp; 영감 기록</h1>
+        <div class="subtitle">책과 영상에서 얻은 배움을 기록하고, 액션플랜으로 실천해요</div>
+      </div>
+      <button class="btn primary" onclick="openEntryForm()">+ 새 기록</button>
+    </div>
+    <div class="stats" id="statsBar"></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="filter-tabs" id="filterTabs">
+      <button data-filter="all" class="active">전체</button>
+      <button data-filter="book">📖 책</button>
+      <button data-filter="video">🎬 영상</button>
+      <button data-filter="doc">📄 자료</button>
+    </div>
+    <input type="text" id="searchInput" placeholder="제목·저자 검색">
+  </div>
+
+  <div class="grid" id="entryGrid"></div>
+  <div class="empty-state hidden" id="emptyState">
+    <div class="big">🌱</div>
+    <p>아직 기록이 없어요.<br>오른쪽 위 <b>+ 새 기록</b> 버튼으로 첫 기록을 시작해보세요!</p>
+  </div>
+
+  <footer>
+    <button class="btn ghost small" onclick="exportData()">데이터 내보내기</button>
+    <button class="btn ghost small" onclick="document.getElementById('importFile').click()">데이터 가져오기</button>
+    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(this)">
+  </footer>
+</div>
+
+<!-- 기록 추가/수정 모달 -->
+<div class="modal-backdrop" id="formModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="formTitle">새 기록</h2>
+      <button class="close-btn" onclick="closeModal('formModal')">×</button>
+    </div>
+    <div class="field">
+      <label>종류</label>
+      <div class="type-select" id="typeSelect">
+        <button data-type="book" class="active">📖 책</button>
+        <button data-type="video">🎬 영상</button>
+        <button data-type="doc">📄 자료</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>제목 *</label>
+      <input type="text" id="fTitle" placeholder="예) 아주 작은 습관의 힘">
+    </div>
+    <div class="field">
+      <label id="fCreatorLabel">저자</label>
+      <input type="text" id="fCreator" placeholder="예) 제임스 클리어">
+    </div>
+    <div class="field" id="fLinkField">
+      <label>영상 / 자료 링크</label>
+      <input type="url" id="fLink" placeholder="https:// … (유튜브 링크는 썸네일 자동 인식)">
+    </div>
+    <div class="field">
+      <label>표지 이미지</label>
+      <label class="cover-upload" id="coverUpload" for="fCoverFile">
+        <span id="coverUploadText">클릭해서 표지·이미지 업로드 (jpg, png)</span>
+        <input type="file" id="fCoverFile" accept="image/*">
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="btn danger hidden" id="fDeleteBtn" onclick="deleteEntry()">삭제</button>
+      <div class="right">
+        <button class="btn" onclick="closeModal('formModal')">취소</button>
+        <button class="btn primary" onclick="saveEntry()">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 상세 모달 -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>기록 상세</h2>
+      <button class="close-btn" onclick="closeModal('detailModal')">×</button>
+    </div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const STORE_KEY = 'reading-log-v1';
+const TYPE_INFO = {
+  book:  { label: '책',   icon: '📖', refLabel: '페이지',       refPlaceholder: '예) p.128' },
+  video: { label: '영상', icon: '🎬', refLabel: '구간/출처',    refPlaceholder: '예) 12:30 구간' },
+  doc:   { label: '자료', icon: '📄', refLabel: '출처',         refPlaceholder: '예) 3장, 뉴스레터 제목 등' },
+};
+
+let entries = load();
+let currentFilter = 'all';
+let searchQuery = '';
+let editingId = null;   // 수정 중인 기록 id
+let detailId = null;    // 상세 보기 중인 기록 id
+let formType = 'book';
+let formCover = null;   // dataURL
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+  catch { return []; }
+}
+function persist() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(entries)); }
+  catch { alert('저장 공간이 가득 찼어요. 오래된 기록을 정리하거나 이미지 없는 기록으로 저장해주세요.'); }
+}
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = ts => {
+  const d = new Date(ts);
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+};
+
+/* ---------- 유튜브 썸네일 ---------- */
+function youtubeThumb(url) {
+  if (!url) return null;
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : null;
+}
+function coverOf(e) {
+  return e.cover || youtubeThumb(e.link) || null;
+}
+
+/* ---------- 통계 ---------- */
+function renderStats() {
+  const totalNotes = entries.reduce((n, e) => n + e.notes.length, 0);
+  const allActions = entries.flatMap(e => e.actions);
+  const done = allActions.filter(a => a.done).length;
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat"><b>${entries.length}</b>기록</div>
+    <div class="stat"><b>${totalNotes}</b>메모</div>
+    <div class="stat"><b>${allActions.length}</b>액션플랜</div>
+    <div class="stat green"><b>${done}</b>실천 완료</div>`;
+}
+
+/* ---------- 카드 목록 ---------- */
+function renderGrid() {
+  const grid = document.getElementById('entryGrid');
+  const q = searchQuery.trim().toLowerCase();
+  const list = entries
+    .filter(e => currentFilter === 'all' || e.type === currentFilter)
+    .filter(e => !q || (e.title + ' ' + (e.creator || '')).toLowerCase().includes(q))
+    .sort((a, b) => b.createdAt - a.createdAt);
+
+  document.getElementById('emptyState').classList.toggle('hidden', list.length > 0);
+  grid.innerHTML = list.map(e => {
+    const info = TYPE_INFO[e.type];
+    const cover = coverOf(e);
+    const total = e.actions.length;
+    const done = e.actions.filter(a => a.done).length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    return `
+    <div class="entry-card" onclick="openDetail('${e.id}')">
+      <div class="cover">
+        <span class="placeholder">${info.icon}</span>
+        ${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" style="position:absolute;inset:0" onerror="this.remove()">` : ''}
+        <span class="type-badge ${e.type}">${info.icon} ${info.label}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(e.title)}</div>
+        ${e.creator ? `<div class="card-meta">${esc(e.creator)}</div>` : ''}
+        <div class="card-meta">${fmtDate(e.createdAt)}</div>
+        <div class="card-counts">
+          <span>✏️ 메모 ${e.notes.length}</span>
+          <span>✅ 실천 ${done}/${total}</span>
+        </div>
+        ${total ? `
+        <div class="progress-wrap">
+          <div class="progress-label"><span>실천율</span><span>${pct}%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll() { renderStats(); renderGrid(); }
+
+/* ---------- 필터 / 검색 ---------- */
+document.getElementById('filterTabs').addEventListener('click', ev => {
+  const btn = ev.target.closest('button'); if (!btn) return;
+  currentFilter = btn.dataset.filter;
+  document.querySelectorAll('#filterTabs button').forEach(b => b.classList.toggle('active', b === btn));
+  renderGrid();
+});
+document.getElementById('searchInput').addEventListener('input', ev => {
+  searchQuery = ev.target.value; renderGrid();
+});
+
+/* ---------- 기록 추가/수정 폼 ---------- */
+function setFormType(type) {
+  formType = type;
+  document.querySelectorAll('#typeSelect button').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+  document.getElementById('fCreatorLabel').textContent = type === 'book' ? '저자' : type === 'video' ? '채널 / 제작자' : '출처 / 작성자';
+  document.getElementById('fLinkField').classList.toggle('hidden', type === 'book');
+}
+document.getElementById('typeSelect').addEventListener('click', ev => {
+  const btn = ev.target.closest('button'); if (btn) setFormType(btn.dataset.type);
+});
+
+function openEntryForm(id) {
+  editingId = id || null;
+  const e = id ? entries.find(x => x.id === id) : null;
+  document.getElementById('formTitle').textContent = e ? '기록 수정' : '새 기록';
+  document.getElementById('fDeleteBtn').classList.toggle('hidden', !e);
+  setFormType(e ? e.type : 'book');
+  document.getElementById('fTitle').value = e ? e.title : '';
+  document.getElementById('fCreator').value = e ? (e.creator || '') : '';
+  document.getElementById('fLink').value = e ? (e.link || '') : '';
+  formCover = e ? (e.cover || null) : null;
+  updateCoverPreview();
+  document.getElementById('formModal').classList.add('open');
+  setTimeout(() => document.getElementById('fTitle').focus(), 50);
+}
+
+function updateCoverPreview() {
+  const box = document.getElementById('coverUploadText');
+  if (formCover) box.innerHTML = `<img src="${esc(formCover)}" alt="표지 미리보기"><span style="font-size:12px">클릭해서 다른 이미지로 변경</span>`;
+  else box.textContent = '클릭해서 표지·이미지 업로드 (jpg, png)';
+}
+
+document.getElementById('fCoverFile').addEventListener('change', ev => {
+  const file = ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    // 캔버스로 축소해 저장 용량 절약
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 480;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      formCover = canvas.toDataURL('image/jpeg', 0.82);
+      updateCoverPreview();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  ev.target.value = '';
+});
+
+function saveEntry() {
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) { alert('제목을 입력해주세요.'); return; }
+  const data = {
+    type: formType,
+    title,
+    creator: document.getElementById('fCreator').value.trim(),
+    link: document.getElementById('fLink').value.trim(),
+    cover: formCover,
+  };
+  if (editingId) {
+    Object.assign(entries.find(x => x.id === editingId), data);
+  } else {
+    entries.push({ id: uid(), createdAt: Date.now(), notes: [], actions: [], ...data });
+  }
+  persist(); renderAll(); closeModal('formModal');
+  if (detailId) renderDetail();
+}
+
+function deleteEntry() {
+  if (!editingId) return;
+  if (!confirm('이 기록과 모든 메모·액션플랜을 삭제할까요?')) return;
+  entries = entries.filter(x => x.id !== editingId);
+  persist(); renderAll();
+  closeModal('formModal'); closeModal('detailModal');
+  detailId = null;
+}
+
+/* ---------- 상세 보기 ---------- */
+function openDetail(id) {
+  detailId = id;
+  renderDetail();
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function renderDetail() {
+  const e = entries.find(x => x.id === detailId);
+  if (!e) return;
+  const info = TYPE_INFO[e.type];
+  const cover = coverOf(e);
+  const done = e.actions.filter(a => a.done).length;
+
+  document.getElementById('detailContent').innerHTML = `
+  <div class="detail-head">
+    <div class="detail-cover" style="position:relative">
+      <span class="placeholder">${info.icon}</span>
+      ${cover ? `<img src="${esc(cover)}" alt="" style="position:absolute;inset:0" onerror="this.remove()">` : ''}
+    </div>
+    <div class="detail-info">
+      <div class="type-line ${e.type}">${info.icon} ${info.label} · ${fmtDate(e.createdAt)}</div>
+      <h2>${esc(e.title)}</h2>
+      ${e.creator ? `<div class="meta">${esc(e.creator)}</div>` : ''}
+      ${e.link ? `<div style="margin-top:4px"><a href="${esc(e.link)}" target="_blank" rel="noopener">🔗 링크 열기</a></div>` : ''}
+      <div class="detail-actions-row">
+        <button class="btn small" onclick="openEntryForm('${e.id}')">✏️ 수정</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✏️ 기록 &amp; 영감 <span class="count">${e.notes.length}개</span></div>
+    ${e.notes.map(n => `
+      <div class="note-item">
+        ${n.ref ? `<span class="note-ref">${esc(n.ref)}</span>` : ''}
+        ${n.quote ? `<div class="note-quote">${esc(n.quote)}</div>` : ''}
+        ${n.thought ? `<div class="note-thought">${esc(n.thought)}</div>` : ''}
+        <div class="note-date">${fmtDate(n.createdAt)}</div>
+        <button class="item-del" title="삭제" onclick="deleteNote('${n.id}')">✕</button>
+      </div>`).join('') || '<div style="font-size:13px;color:var(--ink-faint);padding:4px 0 8px">아직 메모가 없어요.</div>'}
+    <div class="add-form">
+      <div class="field">
+        <label>${info.refLabel}</label>
+        <input type="text" id="noteRef" placeholder="${info.refPlaceholder}">
+      </div>
+      <div class="field">
+        <label>인상 깊은 내용 / 인용</label>
+        <textarea id="noteQuote" placeholder="기억하고 싶은 문장이나 내용을 적어주세요"></textarea>
+      </div>
+      <div class="field">
+        <label>내 생각 · 영감</label>
+        <textarea id="noteThought" placeholder="떠오른 생각, 느낀 점, 아이디어"></textarea>
+      </div>
+      <button class="btn primary small" onclick="addNote()">메모 추가</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✅ 액션플랜 <span class="count">${done}/${e.actions.length} 실천</span></div>
+    ${e.actions.map(a => `
+      <div class="action-item ${a.done ? 'done' : ''}">
+        <input type="checkbox" ${a.done ? 'checked' : ''} onchange="toggleAction('${a.id}')">
+        <div style="flex:1">
+          <div class="action-text">${esc(a.text)}</div>
+          ${a.done && a.doneAt ? `<div class="action-done-date">✔ ${fmtDate(a.doneAt)} 실천 완료</div>` : ''}
+        </div>
+        <button class="item-del" title="삭제" onclick="deleteAction('${a.id}')">✕</button>
+      </div>`).join('') || '<div style="font-size:13px;color:var(--ink-faint);padding:4px 0 8px">배운 것을 행동으로 옮길 계획을 추가해보세요.</div>'}
+    <div class="action-add">
+      <input type="text" id="actionInput" placeholder="예) 매일 아침 10분 글쓰기" onkeydown="if(event.key==='Enter')addAction()">
+      <button class="btn primary small" onclick="addAction()">추가</button>
+    </div>
+  </div>`;
+}
+
+function addNote() {
+  const e = entries.find(x => x.id === detailId); if (!e) return;
+  const ref = document.getElementById('noteRef').value.trim();
+  const quote = document.getElementById('noteQuote').value.trim();
+  const thought = document.getElementById('noteThought').value.trim();
+  if (!quote && !thought) { alert('내용 또는 생각을 입력해주세요.'); return; }
+  e.notes.push({ id: uid(), ref, quote, thought, createdAt: Date.now() });
+  persist(); renderAll(); renderDetail();
+}
+function deleteNote(noteId) {
+  const e = entries.find(x => x.id === detailId); if (!e) return;
+  e.notes = e.notes.filter(n => n.id !== noteId);
+  persist(); renderAll(); renderDetail();
+}
+function addAction() {
+  const e = entries.find(x => x.id === detailId); if (!e) return;
+  const text = document.getElementById('actionInput').value.trim();
+  if (!text) return;
+  e.actions.push({ id: uid(), text, done: false, doneAt: null });
+  persist(); renderAll(); renderDetail();
+}
+function toggleAction(actionId) {
+  const e = entries.find(x => x.id === detailId); if (!e) return;
+  const a = e.actions.find(x => x.id === actionId); if (!a) return;
+  a.done = !a.done;
+  a.doneAt = a.done ? Date.now() : null;
+  persist(); renderAll(); renderDetail();
+}
+function deleteAction(actionId) {
+  const e = entries.find(x => x.id === detailId); if (!e) return;
+  e.actions = e.actions.filter(a => a.id !== actionId);
+  persist(); renderAll(); renderDetail();
+}
+
+/* ---------- 모달 공통 ---------- */
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(bd => {
+  bd.addEventListener('mousedown', ev => { if (ev.target === bd) bd.classList.remove('open'); });
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(bd => bd.classList.remove('open'));
+});
+
+/* ---------- 내보내기 / 가져오기 ---------- */
+function exportData() {
+  const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `reading-log-${fmtDate(Date.now()).replace(/\./g, '')}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data)) throw new Error();
+      if (!confirm(`${data.length}개의 기록을 가져올까요? 기존 기록에 추가됩니다.`)) return;
+      const existing = new Set(entries.map(e => e.id));
+      data.forEach(e => { if (e && e.id && !existing.has(e.id)) entries.push({ notes: [], actions: [], ...e }); });
+      persist(); renderAll();
+    } catch {
+      alert('올바른 백업 파일이 아니에요.');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+renderAll();
+</script>
+</body>
+</html>
